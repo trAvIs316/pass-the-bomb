@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>💣 傳炸彈大冒險！Pass the Bomb</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Canvas Confetti for Celebration / Explosion effects -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Google Fonts for playful text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Screen shake animation on explosion */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      10% { transform: translate(-10px, -12px) rotate(-3deg); }
+      20% { transform: translate(12px, 10px) rotate(3deg); }
+      30% { transform: translate(-14px, 8px) rotate(-2deg); }
+      40% { transform: translate(10px, -10px) rotate(2deg); }
+      50% { transform: translate(-8px, 10px) rotate(-1deg); }
+      60% { transform: translate(8px, -8px) rotate(1deg); }
+      70% { transform: translate(-5px, 5px) rotate(-0.5deg); }
+      80% { transform: translate(5px, -5px) rotate(0.5deg); }
+      90% { transform: translate(-2px, 2px) rotate(0deg); }
+    }
+
+    .shake-active {
+      animation: screenShake 0.75s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* Fuse spark animation */
+    @keyframes sparkFlicker {
+      0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 10px #ffea00); }
+      50% { transform: scale(1.4) rotate(20deg); filter: drop-shadow(0 0 20px #ff3b30); }
+    }
+
+    .fuse-spark {
+      animation: sparkFlicker 0.12s infinite alternate;
+    }
+
+    /* Sweat drop slide */
+    @keyframes sweatDrop {
+      0% { opacity: 0; transform: translateY(-6px) scale(0.7); }
+      40% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(18px) scale(1.1); }
+    }
+
+    .sweat-anim {
+      animation: sweatDrop 1s infinite ease-in;
+    }
+
+    /* Cartoon Pattern Background */
+    .bg-pattern {
+      background-color: #fef08a;
+      background-image: radial-gradient(#fde047 2px, transparent 2px), radial-gradient(#facc15 2px, #fef08a 2px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+    }
+
+    /* White screen flash upon explosion */
+    .flash-overlay {
+      animation: flashFade 0.6s ease-out forwards;
+    }
+    @keyframes flashFade {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+  </style>
+</head>
+<body class="bg-pattern min-h-screen flex flex-col justify-between items-center text-slate-800 p-4 transition-colors duration-500 overflow-hidden relative" id="mainContainer">
+
+  <!-- White Flash Effect on Explosion -->
+  <div id="flashScreen" class="hidden pointer-events-none fixed inset-0 bg-white z-50"></div>
+
+  <!-- Background Electric & Wind Particle Canvas -->
+  <canvas id="fxCanvas" class="pointer-events-none fixed inset-0 w-full h-full z-0"></canvas>
+
+  <!-- In-Game Minimal Back Button (Hidden until game starts) -->
+  <div id="inGameControls" class="hidden fixed top-4 left-4 z-30">
+    <button id="inGameBackBtn" class="bg-white/80 hover:bg-white text-slate-700 shadow-lg px-4 py-2 rounded-2xl active:scale-95 transition-all font-black text-sm flex items-center space-x-1.5 backdrop-blur-sm border border-slate-200">
+      <span>⬅️</span>
+      <span>結束/返回</span>
+    </button>
+  </div>
+
+  <!-- Header / Navigation Bar (Fades out when playing) -->
+  <header id="topHeader" class="w-full max-w-xl mx-auto flex items-center justify-between py-2 transition-all duration-300 z-10">
+    <div class="flex items-center space-x-2">
+      <span class="text-3xl">💣</span>
+      <div>
+        <h1 class="text-2xl font-black text-rose-600 tracking-wide drop-shadow-sm">傳波傳炸彈！</h1>
+        <p class="text-xs font-bold text-amber-800">Pass the Bomb Kids Game</p>
+      </div>
+    </div>
+    <!-- Sound Mute & Settings Buttons -->
+    <div class="flex space-x-2">
+      <button id="soundToggleBtn" class="bg-white/90 hover:bg-white text-slate-700 shadow-md p-2.5 rounded-2xl active:scale-95 transition-all text-xl" title="靜音切換">
+        🔊
+      </button>
+      <button id="rulesBtn" class="bg-white/90 hover:bg-white text-slate-700 shadow-md p-2.5 rounded-2xl active:scale-95 transition-all text-xl" title="遊戲玩法">
+        ❓
+      </button>
+    </div>
+  </header>
+
+  <!-- 3-2-1 Countdown Overlay Screen -->
+  <div id="preCountdownOverlay" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm flex flex-col items-center justify-center pointer-events-auto">
+    <div id="preCountdownText" class="text-9xl font-black text-amber-300 drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)] transform scale-100 transition-all duration-300 animate-bounce">
+      3
+    </div>
+    <p class="text-2xl font-black text-white mt-4 tracking-widest drop-shadow">準備好傳波！</p>
+  </div>
+
+  <!-- Main Game Stage -->
+  <main class="w-full max-w-md mx-auto flex-1 flex flex-col justify-center items-center my-3 relative z-10">
+    
+    <!-- Cartoon Bomb / Ball Graphics Area -->
+    <div class="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
+      
+      <!-- Bomb Visual (Active / Idle) -->
+      <div id="bombVisual" class="relative transition-transform duration-150 transform scale-100 will-change-transform">
+        <!-- Burning Fuse Spark (Only in playing state) -->
+        <div id="fuseContainer" class="hidden absolute -top-10 right-10 z-20">
+          <svg class="w-16 h-16 fuse-spark" viewBox="0 0 100 100" fill="none">
+            <path d="M50 85 C 45 65, 30 50, 45 30 C 50 20, 60 15, 65 5" stroke="#92400e" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <circle cx="65" cy="5" r="9" fill="#facc15" />
+            <polygon points="65,0 72,12 85,15 75,24 77,37 65,30 53,37 55,24 45,15 58,12" fill="#ef4444" />
+            <circle cx="65" cy="5" r="4" fill="#ffffff" />
+          </svg>
+        </div>
+
+        <!-- Dynamic Sweat Drops on Bomb (appear when nervous) -->
+        <div id="sweatLeft" class="hidden absolute top-8 left-2 z-20 sweat-anim">
+          <div class="w-3 h-5 bg-sky-300 rounded-full border border-sky-400"></div>
+        </div>
+        <div id="sweatRight" class="hidden absolute top-10 right-3 z-20 sweat-anim" style="animation-delay: 0.4s;">
+          <div class="w-3.5 h-6 bg-sky-300 rounded-full border border-sky-400"></div>
+        </div>
+
+        <!-- Bomb Base Body -->
+        <div id="bombSphere" class="w-48 h-48 sm:w-56 sm:h-56 bg-gradient-to-tr from-slate-900 via-slate-800 to-slate-700 rounded-full shadow-2xl relative flex items-center justify-center border-4 border-slate-950 transition-colors duration-500">
+          <!-- Glossy 3D Highlight reflection -->
+          <div class="absolute top-4 left-6 w-12 h-6 bg-white/30 rounded-full transform -rotate-45 blur-[1px]"></div>
+          
+          <!-- Cute Friendly Cartoon Face -->
+          <div id="bombFace" class="flex flex-col items-center select-none">
+            
+            <!-- Eyebrows (Dynamic for anxiety) -->
+            <div class="flex space-x-10 mb-1 w-28 justify-between px-1">
+              <div id="eyebrowLeft" class="w-6 h-1.5 bg-slate-400 rounded-full transform rotate-0 transition-transform duration-300"></div>
+              <div id="eyebrowRight" class="w-6 h-1.5 bg-slate-400 rounded-full transform rotate-0 transition-transform duration-300"></div>
+            </div>
+
+            <!-- Eyes -->
+            <div class="flex space-x-8 mb-2">
+              <div id="leftEye" class="w-5 h-7 bg-white rounded-full relative flex items-center justify-center transition-all duration-300">
+                <div id="leftPupil" class="w-3 h-4 bg-slate-900 rounded-full relative">
+                  <div class="w-1 h-1 bg-white rounded-full absolute top-0.5 right-0.5"></div>
+                </div>
+              </div>
+              <div id="rightEye" class="w-5 h-7 bg-white rounded-full relative flex items-center justify-center transition-all duration-300">
+                <div id="rightPupil" class="w-3 h-4 bg-slate-900 rounded-full relative">
+                  <div class="w-1 h-1 bg-white rounded-full absolute top-0.5 right-0.5"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mouth -->
+            <div id="mouth" class="w-6 h-3 border-b-4 border-white rounded-full transition-all duration-300 relative"></div>
+            
+            <!-- Rosy Cheeks -->
+            <div id="cheeks" class="flex space-x-12 -mt-2 transition-opacity duration-300">
+              <div class="w-4 h-2 bg-pink-500/70 rounded-full blur-[0.5px]"></div>
+              <div class="w-4 h-2 bg-pink-500/70 rounded-full blur-[0.5px]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bomb Cap/Neck -->
+        <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 w-14 h-6 bg-slate-600 rounded-md border-2 border-slate-900 z-10 shadow-sm"></div>
+      </div>
+
+      <!-- Exploded Visual Graphic -->
+      <div id="explosionVisual" class="hidden flex-col items-center justify-center animate-bounce">
+        <div class="text-8xl select-none filter drop-shadow-lg">💥</div>
+        <p class="text-4xl font-black text-red-600 drop-shadow mt-2 tracking-wider">BOOM！！</p>
+      </div>
+    </div>
+
+    <!-- Status Message Banner (Hidden during playing) -->
+    <div id="statusArea" class="mt-4 text-center px-4 w-full transition-opacity duration-300">
+      <div id="statusBadge" class="inline-block px-5 py-2 rounded-full font-black text-lg sm:text-xl shadow-md bg-white text-slate-800 border-2 border-amber-300">
+        準備好未？點擊開始傳波！
+      </div>
+      <p id="subHint" class="text-xs sm:text-sm font-bold text-amber-900/80 mt-2">
+        ⏰ 倒數時間隨機保密！音樂一停，炸彈就爆！
+      </p>
+    </div>
+
+  </main>
+
+  <!-- Bottom Control Panel (Hidden during playing) -->
+  <footer id="bottomControls" class="w-full max-w-md mx-auto space-y-3 pb-2 transition-opacity duration-300 z-10">
+    
+    <!-- Time Preset Buttons -->
+    <div id="presetControls" class="bg-white/80 backdrop-blur-sm p-3 rounded-2xl shadow-sm border border-amber-200">
+      <div class="flex justify-between items-center text-xs font-bold text-slate-600 mb-2 px-1">
+        <span>⏱️ 隨機時間模式：</span>
+        <span id="presetLabel" class="text-rose-600 font-extrabold">一般 (15 - 35秒)</span>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <button data-mode="quick" class="mode-btn bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold py-2 rounded-xl text-xs sm:text-sm transition-all border-2 border-transparent">
+          ⚡ 刺激快 (8-18秒)
+        </button>
+        <button data-mode="normal" class="mode-btn bg-amber-500 text-white font-black py-2 rounded-xl text-xs sm:text-sm shadow transition-all border-2 border-amber-600">
+          🎯 一般 (15-35秒)
+        </button>
+        <button data-mode="long" class="mode-btn bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold py-2 rounded-xl text-xs sm:text-sm transition-all border-2 border-transparent">
+          🐢 悠閒長 (30-55秒)
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Action Button -->
+    <div class="flex space-x-3">
+      <button id="primaryBtn" class="flex-1 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 active:scale-95 text-white font-black text-xl sm:text-2xl py-4 rounded-2xl shadow-lg border-b-4 border-green-800 transition-all flex items-center justify-center space-x-2">
+        <span>🚀 開始遊戲！</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Penalty Modal Popup (Smooth Pop-up After Explosion) -->
+  <div id="penaltyModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-4 border-rose-400 text-center transform scale-95 transition-all duration-300 animate-in fade-in zoom-in">
+      <span class="text-5xl inline-block mb-1">🎯</span>
+      <h2 class="text-2xl font-black text-rose-600">邊個揸住個波？</h2>
+      <p class="text-xs font-bold text-slate-500 mb-3">恭喜你中獎！請完成以下小懲罰：</p>
+
+      <div class="bg-rose-50 border-2 border-dashed border-rose-300 rounded-2xl p-4 my-3 min-h-[90px] flex items-center justify-center">
+        <h3 id="modalPenaltyText" class="text-xl font-black text-slate-800">
+          模仿一種得意動物叫聲（例如狗仔、貓咪）
+        </h3>
+      </div>
+
+      <div class="flex flex-col space-y-2 mt-4">
+        <button id="modalRerollBtn" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold py-2.5 rounded-xl text-sm transition-all active:scale-95">
+          🎲 換另一個懲罰
+        </button>
+        <button id="modalPlayAgainBtn" class="bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 text-white font-black py-3.5 rounded-xl shadow-lg text-lg active:scale-95 transition-all">
+          🔁 再玩一鋪！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rulesModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-4 border-amber-400">
+      <div class="text-center mb-3">
+        <span class="text-4xl">🎉</span>
+        <h2 class="text-2xl font-black text-slate-800 mt-1">傳波 / 傳炸彈玩法</h2>
+      </div>
+      <ol class="space-y-2.5 text-sm font-bold text-slate-600 list-decimal list-inside text-left">
+        <li>大家圍埋成一個圈，攞一個波（或者公仔）當做「炸彈」。</li>
+        <li>點擊 <span class="text-emerald-600 font-black">開始遊戲</span>，全螢幕 3 秒倒數後正式開始。</li>
+        <li>音樂響緊時快速傳波！隨時間炸彈會越來越膨脹、越來越肉緊！</li>
+        <li><span class="text-rose-600 font-black">注意：炸彈係隨機爆炸，唔一定變到最大先爆！</span></li>
+        <li>音樂停止爆炸瞬間，手上拎住個波嘅玩家就要接受大懲罰！</li>
+      </ol>
+      <button id="closeRulesBtn" class="w-full mt-5 bg-amber-400 hover:bg-amber-500 active:scale-95 text-amber-950 font-black py-3 rounded-xl shadow-md text-base transition-all">
+        明白！即刻玩！
+      </button>
+    </div>
+  </div>
+
+  <!-- Audio, Canvas Particle System & Game Engine -->
+  <script>
+    // --- 1. Pure Web Audio API Sound Engine ---
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.isMuted = false;
+        this.musicTimer = null;
+        this.tempo = 230; // ms per beat
+        this.noteIndex = 0;
+        this.melody = [
+          261.63, 329.63, 392.00, 523.25, 493.88, 392.00, 329.63, 293.66,
+          261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25
+        ];
+        this.zapTimer = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      // 3-2-1 Beep
+      playCountdownBeep(isGo = false) {
+        if (this.isMuted || !this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = isGo ? 'triangle' : 'sine';
+          const freq = isGo ? 880 : 440;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          if (isGo) {
+            osc.frequency.exponentialRampToValueAtTime(1320, this.ctx.currentTime + 0.25);
+          }
+          gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + (isGo ? 0.3 : 0.18));
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + (isGo ? 0.35 : 0.2));
+        } catch(e) {}
+      }
+
+      // Playful upbeat music tick
+      playTick(tensionFactor = 0) {
+        if (this.isMuted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = tensionFactor > 0.6 ? 'sawtooth' : 'triangle';
+          
+          let freq = this.melody[this.noteIndex % this.melody.length] * (1 + tensionFactor * 0.35);
+          this.noteIndex++;
+
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.7, now + 0.08);
+
+          gain.gain.setValueAtTime(0.18 + tensionFactor * 0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } catch(e) {}
+      }
+
+      // Electric spark buzz sound
+      playElectricZap() {
+        if (this.isMuted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(800 + Math.random() * 600, now);
+          osc.frequency.linearRampToValueAtTime(200, now + 0.04);
+
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } catch(e) {}
+      }
+
+      startMusic(getTensionCallback) {
+        this.stopMusic();
+        this.tempo = 240;
+
+        const loop = () => {
+          const tension = getTensionCallback ? getTensionCallback() : 0;
+          this.playTick(tension);
+
+          // Speed up tempo dynamically
+          this.tempo = Math.max(85, 230 - tension * 145);
+
+          // Random electric buzz when high tension
+          if (tension > 0.4 && Math.random() < tension * 0.45) {
+            this.playElectricZap();
+          }
+
+          this.musicTimer = setTimeout(loop, this.tempo);
+        };
+
+        loop();
+      }
+
+      stopMusic() {
+        if (this.musicTimer) {
+          clearTimeout(this.musicTimer);
+          this.musicTimer = null;
+        }
+      }
+
+      // Large Cartoon Explosion
+      playExplosion() {
+        if (this.isMuted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          
+          // Noise blast
+          const bufferSize = this.ctx.sampleRate * 1.5;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1200, now);
+          filter.frequency.exponentialRampToValueAtTime(50, now + 1.3);
+
+          const noiseGain = this.ctx.createGain();
+          noiseGain.gain.setValueAtTime(0.9, now);
+          noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 1.4);
+
+          noise.connect(filter);
+          filter.connect(noiseGain);
+          noiseGain.connect(this.ctx.destination);
+
+          noise.start(now);
+          noise.stop(now + 1.5);
+
+          // Low bass boom
+          const osc = this.ctx.createOscillator();
+          const oscGain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.exponentialRampToValueAtTime(30, now + 0.9);
+
+          oscGain.gain.setValueAtTime(0.7, now);
+          oscGain.gain.exponentialRampToValueAtTime(0.01, now + 1.0);
+
+          osc.connect(oscGain);
+          oscGain.connect(this.ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + 1.0);
+        } catch (e) {}
+      }
+
+      playChirp() {
+        if (this.isMuted || !this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.frequency.setValueAtTime(520, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.08);
+          gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.08);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.08);
+        } catch (e) {}
+      }
+    }
+
+    // --- 2. Canvas Effects (Electric Lightning & Wind Flow) ---
+    const fxCanvas = document.getElementById('fxCanvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let width = 0, height = 0;
+    let sparks = [];
+    let windLines = [];
+    let tensionProgress = 0; // 0 to 1
+
+    function resizeCanvas() {
+      width = fxCanvas.width = window.innerWidth;
+      height = fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function createSpark(cx, cy, radius) {
+      const angle = Math.random() * Math.PI * 2;
+      const dist = radius * (0.8 + Math.random() * 0.5);
+      const sx = cx + Math.cos(angle) * dist;
+      const sy = cy + Math.sin(angle) * dist;
+      
+      const segments = [];
+      let curX = sx, curY = sy;
+      const steps = 3 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < steps; i++) {
+        const segAngle = angle + (Math.random() - 0.5) * 1.5;
+        const segLen = 10 + Math.random() * 20;
+        curX += Math.cos(segAngle) * segLen;
+        curY += Math.sin(segAngle) * segLen;
+        segments.push({ x: curX, y: curY });
+      }
+
+      return {
+        sx, sy,
+        segments,
+        color: Math.random() > 0.4 ? '#38bdf8' : '#facc15',
+        life: 1,
+        decay: 0.15 + Math.random() * 0.15
+      };
+    }
+
+    function createWindLine(cx, cy) {
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 100 + Math.random() * 120;
+      return {
+        x: cx + Math.cos(angle) * dist,
+        y: cy + Math.sin(angle) * dist,
+        vx: Math.cos(angle + Math.PI / 2) * (3 + Math.random() * 4),
+        vy: Math.sin(angle + Math.PI / 2) * (3 + Math.random() * 4),
+        length: 20 + Math.random() * 35,
+        angle: angle + Math.PI / 2,
+        life: 1,
+        decay: 0.03 + Math.random() * 0.04
+      };
+    }
+
+    function renderFX() {
+      fxCtx.clearRect(0, 0, width, height);
+
+      if (gameState === 'playing' && tensionProgress > 0.1) {
+        const cx = width / 2;
+        const cy = height / 2;
+        const bombRadius = 110 * (1 + tensionProgress * 0.5);
+
+        // Spawn Lightning Sparks based on tension
+        if (Math.random() < tensionProgress * 0.8) {
+          sparks.push(createSpark(cx, cy, bombRadius));
+        }
+
+        // Spawn Wind Swirls
+        if (Math.random() < tensionProgress * 0.6) {
+          windLines.push(createWindLine(cx, cy));
+        }
+
+        // Draw Sparks
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          fxCtx.beginPath();
+          fxCtx.moveTo(s.sx, s.sy);
+          for (let seg of s.segments) {
+            fxCtx.lineTo(seg.x, seg.y);
+          }
+          fxCtx.strokeStyle = s.color;
+          fxCtx.lineWidth = 2.5 * s.life;
+          fxCtx.lineCap = 'round';
+          fxCtx.shadowColor = s.color;
+          fxCtx.shadowBlur = 10;
+          fxCtx.stroke();
+          fxCtx.shadowBlur = 0;
+
+          s.life -= s.decay;
+          if (s.life <= 0) sparks.splice(i, 1);
+        }
+
+        // Draw Wind Swirls
+        for (let i = windLines.length - 1; i >= 0; i--) {
+          const w = windLines[i];
+          fxCtx.beginPath();
+          fxCtx.moveTo(w.x, w.y);
+          fxCtx.lineTo(w.x - Math.cos(w.angle) * w.length, w.y - Math.sin(w.angle) * w.length);
+          fxCtx.strokeStyle = `rgba(255, 255, 255, ${w.life * 0.5})`;
+          fxCtx.lineWidth = 2.5;
+          fxCtx.lineCap = 'round';
+          fxCtx.stroke();
+
+          w.x += w.vx;
+          w.y += w.vy;
+          w.life -= w.decay;
+          if (w.life <= 0) windLines.splice(i, 1);
+        }
+      }
+
+      requestAnimationFrame(renderFX);
+    }
+    requestAnimationFrame(renderFX);
+
+    // --- 3. Game State & Penalties Data ---
+    const penalties = [
+      "🦁 模仿一種得意動物嘅叫聲同動作！",
+      "🤪 做個全場最得意嘅搞笑鬼臉 5 秒鐘！",
+      "🎤 唱半首最鍾意嘅兒歌！",
+      "💃 跳 10 秒鐘即興搞笑機械人舞！",
+      "🐱 雙手放頭扮貓咪叫「喵喵喵」！",
+      "🏃‍♂️ 原地快速踏步並大叫 5 聲「我好快」！",
+      "⭐ 大聲讚身邊兩位朋友好叻好醒目！",
+      "✈️ 張開雙臂學飛機繞場轉一個小圈！",
+      "🐸 扮青蛙跳 3 下並叫「屈屈屈」！",
+      "🐧 扮企鵝左右搖擺行路 5 步！"
+    ];
+
+    const presets = {
+      quick: { min: 8, max: 18, label: "刺激快 (8 - 18秒)" },
+      normal: { min: 15, max: 35, label: "一般 (15 - 35秒)" },
+      long: { min: 30, max: 55, label: "悠閒長 (30 - 55秒)" }
+    };
+
+    let currentPreset = 'normal';
+    let gameState = 'idle'; // 'idle' | 'pre-countdown' | 'playing' | 'exploded'
+    let countdownTimeout = null;
+    let animFrameTimer = null;
+    let gameStartTime = 0;
+    let explosionDuration = 0;
+    const sound = new SoundFX();
+
+    // DOM Elements
+    const mainContainer = document.getElementById('mainContainer');
+    const flashScreen = document.getElementById('flashScreen');
+    const topHeader = document.getElementById('topHeader');
+    const statusArea = document.getElementById('statusArea');
+    const bottomControls = document.getElementById('bottomControls');
+    const inGameControls = document.getElementById('inGameControls');
+    const inGameBackBtn = document.getElementById('inGameBackBtn');
+    
+    const preCountdownOverlay = document.getElementById('preCountdownOverlay');
+    const preCountdownText = document.getElementById('preCountdownText');
+
+    const bombVisual = document.getElementById('bombVisual');
+    const bombSphere = document.getElementById('bombSphere');
+    const fuseContainer = document.getElementById('fuseContainer');
+    const explosionVisual = document.getElementById('explosionVisual');
+    const sweatLeft = document.getElementById('sweatLeft');
+    const sweatRight = document.getElementById('sweatRight');
+    const eyebrowLeft = document.getElementById('eyebrowLeft');
+    const eyebrowRight = document.getElementById('eyebrowRight');
+    const leftEye = document.getElementById('leftEye');
+    const rightEye = document.getElementById('rightEye');
+    const mouth = document.getElementById('mouth');
+    const cheeks = document.getElementById('cheeks');
+
+    const primaryBtn = document.getElementById('primaryBtn');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const rulesBtn = document.getElementById('rulesBtn');
+    const rulesModal = document.getElementById('rulesModal');
+    const closeRulesBtn = document.getElementById('closeRulesBtn');
+    const presetLabel = document.getElementById('presetLabel');
+    const modeButtons = document.querySelectorAll('.mode-btn');
+
+    const penaltyModal = document.getElementById('penaltyModal');
+    const modalPenaltyText = document.getElementById('modalPenaltyText');
+    const modalRerollBtn = document.getElementById('modalRerollBtn');
+    const modalPlayAgainBtn = document.getElementById('modalPlayAgainBtn');
+
+    // --- 4. Presets Selection ---
+    modeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (gameState !== 'idle') return;
+        sound.init();
+        sound.playChirp();
+        const mode = btn.dataset.mode;
+        currentPreset = mode;
+        presetLabel.textContent = presets[mode].label;
+
+        modeButtons.forEach(b => {
+          b.className = "mode-btn bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold py-2 rounded-xl text-xs sm:text-sm transition-all border-2 border-transparent";
+        });
+        btn.className = "mode-btn bg-amber-500 text-white font-black py-2 rounded-xl text-xs sm:text-sm shadow transition-all border-2 border-amber-600";
+      });
+    });
+
+    function getRandomTime() {
+      const config = presets[currentPreset];
+      const seconds = Math.floor(Math.random() * (config.max - config.min + 1)) + config.min;
+      return seconds * 1000;
+    }
+
+    function getRandomPenalty() {
+      return penalties[Math.floor(Math.random() * penalties.length)];
+    }
+
+    // --- 5. 3-Second Pre-Countdown ---
+    function startPreCountdown() {
+      sound.init();
+      gameState = 'pre-countdown';
+
+      // Hide unnecessary UI
+      topHeader.classList.add('opacity-0', 'pointer-events-none');
+      statusArea.classList.add('opacity-0', 'pointer-events-none');
+      bottomControls.classList.add('opacity-0', 'pointer-events-none');
+      penaltyModal.classList.add('hidden');
+
+      preCountdownOverlay.classList.remove('hidden');
+      let count = 3;
+      preCountdownText.textContent = count;
+      sound.playCountdownBeep(false);
+
+      const interval = setInterval(() => {
+        count--;
+        if (count > 0) {
+          preCountdownText.textContent = count;
+          preCountdownText.classList.remove('scale-100');
+          void preCountdownText.offsetWidth; // trigger reflow
+          preCountdownText.classList.add('scale-100');
+          sound.playCountdownBeep(false);
+        } else if (count === 0) {
+          preCountdownText.textContent = "GO!";
+          preCountdownText.className = "text-8xl sm:text-9xl font-black text-rose-500 drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)] transform scale-125 transition-all duration-300 animate-pulse";
+          sound.playCountdownBeep(true);
+        } else {
+          clearInterval(interval);
+          preCountdownOverlay.classList.add('hidden');
+          preCountdownText.className = "text-9xl font-black text-amber-300 drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)] transform scale-100 transition-all duration-300 animate-bounce";
+          startActiveBomb();
+        }
+      }, 1000);
+    }
+
+    // --- 6. Active Game Loop (Dynamic Scale, Expression & Tension) ---
+    function startActiveBomb() {
+      gameState = 'playing';
+      inGameControls.classList.remove('hidden');
+
+      bombVisual.classList.remove('hidden');
+      explosionVisual.classList.add('hidden');
+      fuseContainer.classList.remove('hidden');
+
+      explosionDuration = getRandomTime();
+      gameStartTime = performance.now();
+      tensionProgress = 0;
+
+      // Start looping music
+      sound.startMusic(() => tensionProgress);
+
+      // Animation loop for growing bomb and anxious expressions
+      function updateVisuals(timestamp) {
+        if (gameState !== 'playing') return;
+
+        const elapsed = timestamp - gameStartTime;
+        // Tension increases based on expected time (cap at 1.0, though explosion is random)
+        tensionProgress = Math.min(1.0, elapsed / explosionDuration);
+
+        // Scale bomb dynamically (1.0 up to 1.75x) + nervous trembling
+        const baseScale = 1.0 + tensionProgress * 0.72;
+        const jitter = tensionProgress > 0.3 ? (Math.random() - 0.5) * (tensionProgress * 0.08) : 0;
+        const pulse = Math.sin(timestamp * (0.008 + tensionProgress * 0.02)) * (0.02 + tensionProgress * 0.06);
+        const finalScale = baseScale + jitter + pulse;
+        bombVisual.style.transform = `scale(${finalScale.toFixed(3)})`;
+
+        // Expression & Face transformation based on tension
+        if (tensionProgress < 0.3) {
+          // Level 1: Normal / Cute Smile
+          sweatLeft.classList.add('hidden');
+          sweatRight.classList.add('hidden');
+          eyebrowLeft.style.transform = "rotate(0deg)";
+          eyebrowRight.style.transform = "rotate(0deg)";
+          mouth.style.width = "24px";
+          mouth.style.height = "12px";
+          mouth.style.borderRadius = "0 0 100px 100px";
+          mouth.style.backgroundColor = "transparent";
+          cheeks.style.opacity = "1";
+        } else if (tensionProgress < 0.65) {
+          // Level 2: Nervous / Sweating / Worried "O" Mouth
+          sweatLeft.classList.remove('hidden');
+          sweatRight.classList.add('hidden');
+          eyebrowLeft.style.transform = "rotate(15deg) translateY(-2px)";
+          eyebrowRight.style.transform = "rotate(-15deg) translateY(-2px)";
+          mouth.style.width = "16px";
+          mouth.style.height = "16px";
+          mouth.style.borderRadius = "50%";
+          mouth.style.backgroundColor = "#ffffff";
+          cheeks.style.opacity = "0.6";
+        } else {
+          // Level 3: Extreme Clenched / Panicking Grimace / Wavy jitter
+          sweatLeft.classList.remove('hidden');
+          sweatRight.classList.remove('hidden');
+          eyebrowLeft.style.transform = "rotate(28deg) translateY(-5px)";
+          eyebrowRight.style.transform = "rotate(-28deg) translateY(-5px)";
+          
+          // Gritting teeth look
+          mouth.style.width = "30px";
+          mouth.style.height = "10px";
+          mouth.style.borderRadius = "4px";
+          mouth.style.backgroundColor = "#ffffff";
+          cheeks.style.opacity = "0.2";
+        }
+
+        // Color flush toward angry red when high tension
+        if (tensionProgress > 0.5) {
+          const redVal = Math.floor(tensionProgress * 100);
+          bombSphere.style.boxShadow = `0 0 ${redVal * 0.5}px rgba(239, 68, 68, ${tensionProgress * 0.8})`;
+        } else {
+          bombSphere.style.boxShadow = "";
+        }
+
+        animFrameTimer = requestAnimationFrame(updateVisuals);
+      }
+
+      animFrameTimer = requestAnimationFrame(updateVisuals);
+
+      // Trigger surprise explosion when duration reached
+      countdownTimeout = setTimeout(() => {
+        triggerExplosion();
+      }, explosionDuration);
+    }
+
+    // --- 7. Surprise Explosion & Penalty Pop-up ---
+    function triggerExplosion() {
+      gameState = 'exploded';
+      if (animFrameTimer) cancelAnimationFrame(animFrameTimer);
+      sound.stopMusic();
+      sound.playExplosion();
+
+      // Screen White Flash
+      flashScreen.classList.remove('hidden');
+      flashScreen.classList.add('flash-overlay');
+      setTimeout(() => {
+        flashScreen.classList.add('hidden');
+        flashScreen.classList.remove('flash-overlay');
+      }, 600);
+
+      // Screen shake
+      mainContainer.classList.add('shake-active');
+      setTimeout(() => {
+        mainContainer.classList.remove('shake-active');
+      }, 750);
+
+      // Hide active bomb and show explosion cartoon
+      bombVisual.classList.add('hidden');
+      fuseContainer.classList.add('hidden');
+      explosionVisual.classList.remove('hidden');
+
+      // Confetti burst
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 100,
+          spread: 90,
+          origin: { y: 0.55 }
+        });
+      }
+
+      // Smoothly float out Penalty Card after short dramatic pause
+      setTimeout(() => {
+        modalPenaltyText.textContent = getRandomPenalty();
+        penaltyModal.classList.remove('hidden');
+      }, 800);
+    }
+
+    // --- 8. Reset Game State ---
+    function resetToIdle() {
+      if (countdownTimeout) clearTimeout(countdownTimeout);
+      if (animFrameTimer) cancelAnimationFrame(animFrameTimer);
+      sound.stopMusic();
+      gameState = 'idle';
+      tensionProgress = 0;
+
+      // Restore full UI
+      topHeader.classList.remove('opacity-0', 'pointer-events-none');
+      statusArea.classList.remove('opacity-0', 'pointer-events-none');
+      bottomControls.classList.remove('opacity-0', 'pointer-events-none');
+      inGameControls.classList.add('hidden');
+      penaltyModal.classList.add('hidden');
+      preCountdownOverlay.classList.add('hidden');
+
+      // Reset visuals
+      bombVisual.classList.remove('hidden');
+      bombVisual.style.transform = 'scale(1)';
+      explosionVisual.classList.add('hidden');
+      fuseContainer.classList.add('hidden');
+      sweatLeft.classList.add('hidden');
+      sweatRight.classList.add('hidden');
+      bombSphere.style.boxShadow = "";
+
+      // Reset Face
+      eyebrowLeft.style.transform = "rotate(0deg)";
+      eyebrowRight.style.transform = "rotate(0deg)";
+      mouth.style.width = "24px";
+      mouth.style.height = "12px";
+      mouth.style.borderRadius = "0 0 100px 100px";
+      mouth.style.backgroundColor = "transparent";
+      cheeks.style.opacity = "1";
+
+      primaryBtn.innerHTML = `<span>🚀 開始遊戲！</span>`;
+    }
+
+    // --- 9. Event Listeners ---
+    primaryBtn.addEventListener('click', () => {
+      if (gameState === 'idle') {
+        startPreCountdown();
+      }
+    });
+
+    inGameBackBtn.addEventListener('click', () => {
+      sound.playChirp();
+      resetToIdle();
+    });
+
+    modalRerollBtn.addEventListener('click', () => {
+      sound.playChirp();
+      modalPenaltyText.textContent = getRandomPenalty();
+    });
+
+    modalPlayAgainBtn.addEventListener('click', () => {
+      sound.playChirp();
+      penaltyModal.classList.add('hidden');
+      startPreCountdown();
+    });
+
+    soundToggleBtn.addEventListener('click', () => {
+      sound.init();
+      sound.isMuted = !sound.isMuted;
+      soundToggleBtn.textContent = sound.isMuted ? '🔇' : '🔊';
+    });
+
+    rulesBtn.addEventListener('click', () => {
+      sound.init();
+      sound.playChirp();
+      rulesModal.classList.remove('hidden');
+    });
+
+    closeRulesBtn.addEventListener('click', () => {
+      sound.playChirp();
+      rulesModal.classList.add('hidden');
+    });
+
+    rulesModal.addEventListener('click', (e) => {
+      if (e.target === rulesModal) rulesModal.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
