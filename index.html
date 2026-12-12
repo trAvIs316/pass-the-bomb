@@ -39,14 +39,14 @@
       transition: background-color 0.3s ease;
     }
 
+    /* 遊戲進行中：完全移走上下欄佔位，令中央舞台真正佔滿 100% 畫面 */
     body.playing .hide-on-play {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-10px);
+      display: none !important;
     }
 
-    body.playing .bottom-panel.hide-on-play {
-      transform: translateY(20px);
+    body.playing {
+      justify-content: center;
+      align-items: center;
     }
 
     /* 頂部標題與按鈕 */
@@ -56,7 +56,7 @@
       align-items: center;
       padding-top: 6px;
       z-index: 20;
-      transition: all 0.3s ease;
+      width: 100%;
     }
 
     .title-group h1 {
@@ -119,32 +119,34 @@
     /* 中央炸彈舞台 */
     .stage {
       flex: 1;
+      width: 100%;
       min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       position: relative;
-      z-index: 10;
+      z-index: 20;
     }
 
+    /* 特效畫布放在炸彈本體後方（z-index: 10），確保閃電唔會遮住五官 */
     #fxCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 15;
+      z-index: 10;
     }
 
     .bomb-wrapper {
       position: relative;
-      width: clamp(130px, 32vw, 195px);
-      height: clamp(130px, 32vw, 195px);
+      width: clamp(135px, 34vw, 195px);
+      height: clamp(135px, 34vw, 195px);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .bomb-body {
@@ -162,7 +164,7 @@
     }
 
     .bomb-body.danger-glow {
-      box-shadow: 0 0 35px rgba(255, 61, 0, 0.85), inset -8px -10px 18px rgba(180, 0, 0, 0.6);
+      box-shadow: 0 0 38px rgba(255, 61, 0, 0.9), inset -8px -10px 18px rgba(180, 0, 0, 0.65);
     }
 
     .bomb-cap {
@@ -338,7 +340,6 @@
     .hint-area {
       text-align: center;
       margin-top: 8px;
-      transition: all 0.3s ease;
     }
 
     .hint-pill {
@@ -351,7 +352,7 @@
       box-shadow: 0 4px 10px rgba(0,0,0,0.08);
     }
 
-    /* 底部設定面板（緊湊雙欄設定 + 開始按鈕） */
+    /* 底部設定面板 */
     .bottom-panel {
       background: var(--card-bg);
       border-radius: 20px;
@@ -360,8 +361,8 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      z-index: 20;
-      transition: all 0.3s ease;
+      z-index: 25;
+      width: 100%;
     }
 
     .setting-row {
@@ -436,7 +437,7 @@
       border-radius: 15px;
       background: linear-gradient(180deg, #FF7043, #F4511E);
       color: #FFF;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 900;
       letter-spacing: 1px;
       box-shadow: 0 4px 0 #BF360C, 0 6px 14px rgba(244, 81, 30, 0.35);
@@ -638,7 +639,6 @@
 
   <!-- 底部設定與開始掣 -->
   <section class="bottom-panel hide-on-play">
-    <!-- 1. 時間模式 -->
     <div class="setting-row">
       <div class="setting-header">
         <span>⏱️ 隨機時間模式：</span>
@@ -657,7 +657,6 @@
       </div>
     </div>
 
-    <!-- 2. 背景音樂風格 -->
     <div class="setting-row">
       <div class="setting-header">
         <span>🎵 背景音樂風格：</span>
@@ -735,25 +734,54 @@
       "🐰 雙手放頭頂扮兔仔跳 5 下！"
     ];
 
-    // 4 種預設音樂旋律庫
+    // 160 拍完整長篇 8-Bit 紅白機冒險旋律（約 35-40 秒不重複：主題 -> 副歌 -> 緊張過渡 -> 高潮）
+    const ARCADE_MELODY = [
+      // Section A: 經典冒險主題 (32 beats)
+      330, 330, 0, 330, 0, 262, 330, 0, 392, 0, 0, 0, 196, 0, 0, 0,
+      262, 0, 0, 196, 0, 0, 165, 0, 220, 0, 247, 0, 233, 220, 0, 0,
+      // Section A2: 變奏上行 (32 beats)
+      196, 330, 392, 440, 0, 349, 392, 0, 330, 0, 262, 294, 247, 0, 0, 0,
+      262, 0, 0, 196, 0, 0, 165, 0, 220, 0, 247, 0, 233, 220, 0, 0,
+      // Section B: 地底/城堡緊張節奏 (32 beats)
+      262, 523, 220, 440, 233, 466, 0, 0, 262, 523, 220, 440, 233, 466, 0, 0,
+      175, 349, 147, 294, 156, 311, 0, 0, 175, 349, 147, 294, 156, 311, 0, 0,
+      // Section C: 勇者衝刺副歌 (32 beats)
+      392, 370, 349, 311, 0, 330, 0, 208, 220, 262, 0, 220, 262, 294, 0, 0,
+      392, 370, 349, 311, 0, 330, 0, 523, 0, 523, 523, 0, 0, 0, 0, 0,
+      // Section D: 最終衝刺連音 (32 beats)
+      523, 494, 440, 392, 349, 330, 294, 262, 330, 392, 523, 392, 330, 262, 294, 330,
+      349, 440, 523, 587, 659, 587, 523, 440, 392, 440, 494, 523, 587, 659, 698, 784
+    ];
+
+    const ARCADE_BASS = [
+      131, 0, 196, 0, 131, 0, 196, 0, 98, 0, 147, 0, 98, 0, 147, 0,
+      110, 0, 165, 0, 110, 0, 165, 0, 87, 0, 131, 0, 98, 0, 147, 0
+    ];
+
     const MUSIC_TRACKS = {
       circus: {
-        notes: [261.6, 329.6, 392.0, 329.6, 293.7, 349.2, 440.0, 349.2, 329.6, 392.0, 523.3, 392.0],
+        notes: [
+          261.6, 329.6, 392.0, 329.6, 293.7, 349.2, 440.0, 349.2,
+          329.6, 392.0, 523.3, 392.0, 293.7, 349.2, 493.9, 392.0,
+          261.6, 293.7, 329.6, 349.2, 392.0, 440.0, 493.9, 523.3,
+          523.3, 493.9, 440.0, 392.0, 349.2, 329.6, 293.7, 261.6
+        ],
         type: 'triangle',
-        baseDelay: 320,
+        baseDelay: 310,
         minDelay: 120
       },
       heartbeat: {
-        notes: [130.8, 98.0, 0, 0, 130.8, 98.0, 0, 0],
-        type: 'sine',
-        baseDelay: 260,
-        minDelay: 95
+        // 雙重「卜-卜」節拍（1 = 第一下重拍, 2 = 第二下回音, 0 = 停頓）
+        notes: [1, 2, 0, 0, 0, 1, 2, 0, 0, 0],
+        type: 'heartbeat',
+        baseDelay: 210,
+        minDelay: 85
       },
       arcade: {
-        notes: [330, 330, 0, 330, 0, 262, 330, 0, 392, 0, 0, 0, 196, 0, 0, 0],
+        notes: ARCADE_MELODY,
         type: 'square',
-        baseDelay: 220,
-        minDelay: 95
+        baseDelay: 235,
+        minDelay: 115
       }
     };
 
@@ -783,11 +811,16 @@
       btn.classList.add('active');
       selectedMusicKey = btn.dataset.music;
       document.getElementById('musicLabel').textContent = btn.dataset.label;
-      // 點擊時試聽一個短音回饋
+
       initAudio();
-      if (selectedMusicKey === 'heartbeat') playTone(130.8, 'sine', 0.18, 0.25);
-      else if (selectedMusicKey === 'arcade') playTone(523.25, 'square', 0.12, 0.12);
-      else playTone(392.0, 'triangle', 0.15, 0.2);
+      if (selectedMusicKey === 'heartbeat') {
+        playHeartbeatSound(true);
+        setTimeout(() => playHeartbeatSound(false), 180);
+      } else if (selectedMusicKey === 'arcade') {
+        playTone(523.25, 'square', 0.14, 0.16);
+      } else {
+        playTone(392.0, 'triangle', 0.16, 0.24);
+      }
     }
 
     function initAudio() {
@@ -804,7 +837,7 @@
       document.getElementById('soundToggle').textContent = isMuted ? '🔇' : '🔊';
     }
 
-    function playTone(freq, type, duration, vol = 0.2) {
+    function playTone(freq, type, duration, vol = 0.22) {
       if (isMuted || freq === 0) return;
       initAudio();
       const osc = audioCtx.createOscillator();
@@ -817,6 +850,45 @@
       gain.connect(audioCtx.destination);
       osc.start();
       osc.stop(audioCtx.currentTime + duration);
+    }
+
+    // 專屬大聲清晰版「心跳卜卜聲」（針對手機喇叭頻率優化）
+    function playHeartbeatSound(isFirstBeat) {
+      if (isMuted) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+
+      // 層 1：厚實低音頻率滑降（165Hz -> 55Hz，手機播得出嘅低頻）
+      const subOsc = audioCtx.createOscillator();
+      const subGain = audioCtx.createGain();
+      subOsc.type = 'triangle';
+      const startFreq = isFirstBeat ? 165 : 140;
+      subOsc.frequency.setValueAtTime(startFreq, now);
+      subOsc.frequency.exponentialRampToValueAtTime(52, now + 0.16);
+
+      const peakVol = isFirstBeat ? 0.75 : 0.55;
+      subGain.gain.setValueAtTime(peakVol, now);
+      subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+
+      subOsc.connect(subGain);
+      subGain.connect(audioCtx.destination);
+      subOsc.start(now);
+      subOsc.stop(now + 0.18);
+
+      // 層 2：中頻敲擊感（增強在嘈雜環境中的辨識度）
+      const punchOsc = audioCtx.createOscillator();
+      const punchGain = audioCtx.createGain();
+      punchOsc.type = 'sine';
+      punchOsc.frequency.setValueAtTime(isFirstBeat ? 260 : 220, now);
+      punchOsc.frequency.exponentialRampToValueAtTime(75, now + 0.08);
+
+      punchGain.gain.setValueAtTime(isFirstBeat ? 0.55 : 0.4, now);
+      punchGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+      punchOsc.connect(punchGain);
+      punchGain.connect(audioCtx.destination);
+      punchOsc.start(now);
+      punchOsc.stop(now + 0.1);
     }
 
     function playExplosionSound() {
@@ -837,7 +909,7 @@
       filter.frequency.exponentialRampToValueAtTime(60, audioCtx.currentTime + 1.0);
 
       const gain = audioCtx.createGain();
-      gain.gain.setValueAtTime(0.8, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.85, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.1);
 
       noise.connect(filter);
@@ -854,7 +926,7 @@
 
       let count = 3;
       numEl.textContent = count;
-      playTone(523.25, 'sine', 0.2, 0.25);
+      playTone(523.25, 'sine', 0.2, 0.28);
 
       const cdTimer = setInterval(() => {
         count--;
@@ -863,13 +935,13 @@
           void numEl.offsetWidth;
           numEl.style.animation = 'popCount 0.85s ease-out';
           numEl.textContent = count;
-          playTone(523.25, 'sine', 0.2, 0.25);
+          playTone(523.25, 'sine', 0.2, 0.28);
         } else if (count === 0) {
           numEl.style.animation = 'none';
           void numEl.offsetWidth;
           numEl.style.animation = 'popCount 0.6s ease-out';
           numEl.textContent = 'GO!';
-          playTone(783.99, 'triangle', 0.35, 0.3);
+          playTone(783.99, 'triangle', 0.35, 0.32);
         } else {
           clearInterval(cdTimer);
           overlay.style.display = 'none';
@@ -881,30 +953,36 @@
     function beginGame() {
       isPlaying = true;
       document.body.classList.add('playing');
+      resizeCanvas();
 
       const actualDuration = (Math.random() * (maxSec - minSec) + minSec) * 1000;
       totalDuration = (maxSec * 0.9) * 1000;
       startTime = performance.now();
 
-      // 決定本局音樂軌道
       let activeKey = selectedMusicKey;
       if (activeKey === 'random') {
         const keys = Object.keys(MUSIC_TRACKS);
         activeKey = keys[Math.floor(Math.random() * keys.length)];
       }
       const track = MUSIC_TRACKS[activeKey];
-      const vol = track.type === 'square' ? 0.11 : 0.22;
       let noteIdx = 0;
 
       function scheduleBeat() {
         if (!isPlaying) return;
         const note = track.notes[noteIdx % track.notes.length];
-        if (note > 0) {
-          playTone(note, track.type, 0.15, vol);
+
+        if (activeKey === 'heartbeat') {
+          if (note === 1) playHeartbeatSound(true);
+          else if (note === 2) playHeartbeatSound(false);
+        } else if (activeKey === 'arcade') {
+          if (note > 0) playTone(note, 'square', 0.16, 0.14);
+          const bassNote = ARCADE_BASS[noteIdx % ARCADE_BASS.length];
+          if (bassNote > 0) playTone(bassNote, 'triangle', 0.18, 0.18);
+        } else {
+          if (note > 0) playTone(note, track.type, 0.16, 0.24);
+          if (noteIdx % 2 === 0) playTone(120, 'sine', 0.1, 0.22);
         }
-        if (activeKey === 'circus' && noteIdx % 2 === 0) {
-          playTone(110, 'sine', 0.1, 0.2);
-        }
+
         noteIdx++;
         const nextDelay = Math.max(track.minDelay, track.baseDelay - visualTension * (track.baseDelay - track.minDelay));
         musicInterval = setTimeout(scheduleBeat, nextDelay);
@@ -930,42 +1008,46 @@
 
     function drawLightningAndWind(tension) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (!isPlaying || tension < 0.12) return;
+      if (!isPlaying || tension < 0.1) return;
 
-      const cx = canvas.width / 2;
-      const cy = canvas.height / 2;
-      const baseRadius = document.getElementById('bombWrapper').offsetWidth * 0.55 * (1 + tension * 0.65);
+      // 精準讀取炸彈當前在手機螢幕上的真實圓心與半徑（包含 scale 放大後尺寸）
+      const rect = document.getElementById('bombBody').getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const bombRadius = rect.width / 2;
 
-      const windCount = Math.floor(tension * 14);
-      ctx.strokeStyle = `rgba(255, 255, 255, ${0.25 + tension * 0.45})`;
+      // 1. 氣流線條（嚴格從炸彈外圍 bombRadius + 6 開始向外放射）
+      const windCount = Math.floor(tension * 16);
+      ctx.strokeStyle = `rgba(255, 255, 255, ${0.35 + tension * 0.5})`;
       ctx.lineWidth = 2 + tension * 2;
       for (let i = 0; i < windCount; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const r1 = baseRadius + 10 + Math.random() * 25;
-        const r2 = r1 + 25 + tension * 45;
+        const r1 = bombRadius + 6 + Math.random() * 14;
+        const r2 = r1 + 22 + tension * 42;
         ctx.beginPath();
         ctx.moveTo(cx + Math.cos(angle) * r1, cy + Math.sin(angle) * r1);
         ctx.lineTo(cx + Math.cos(angle) * r2, cy + Math.sin(angle) * r2);
         ctx.stroke();
       }
 
-      const boltCount = Math.floor(tension * 8);
+      // 2. 電流閃電（嚴格從炸彈外緣 bombRadius 貼邊向外劈出，不穿過臉部）
+      const boltCount = Math.floor(tension * 9);
       for (let b = 0; b < boltCount; b++) {
         let angle = Math.random() * Math.PI * 2;
-        let r = baseRadius * 0.9;
+        let r = bombRadius + 2;
         let x = cx + Math.cos(angle) * r;
         let y = cy + Math.sin(angle) * r;
 
         ctx.beginPath();
         ctx.moveTo(x, y);
         ctx.strokeStyle = Math.random() > 0.4 ? '#00E5FF' : '#FFEA00';
-        ctx.lineWidth = 2.5;
-        ctx.shadowBlur = 10;
+        ctx.lineWidth = 2.8;
+        ctx.shadowBlur = 12;
         ctx.shadowColor = ctx.strokeStyle;
 
         const segments = 4;
         for (let s = 0; s < segments; s++) {
-          r += 14 + tension * 12;
+          r += 12 + tension * 12;
           angle += (Math.random() - 0.5) * 0.45;
           x = cx + Math.cos(angle) * r;
           y = cy + Math.sin(angle) * r;
@@ -1022,13 +1104,11 @@
       document.getElementById('punishText').textContent = PUNISHMENTS[idx];
     }
 
-    // 直接沿用當前設定再玩一鋪
     function closeModalAndRestart() {
       document.getElementById('resultModal').style.display = 'none';
       startCountdown();
     }
 
-    // 新增：關閉結算彈窗並返回主頁重設時間/音樂
     function returnToHome() {
       document.getElementById('resultModal').style.display = 'none';
       stopGame(true);
