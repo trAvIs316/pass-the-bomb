@@ -10,7 +10,7 @@
       --dot-color: #F4DC42;
       --primary: #FF5722;
       --primary-dark: #E64A19;
-      --card-bg: rgba(255, 255, 255, 0.92);
+      --card-bg: rgba(255, 255, 255, 0.94);
       --text-dark: #2C2C34;
     }
 
@@ -25,7 +25,7 @@
     html, body {
       width: 100%;
       height: 100vh;
-      height: 100dvh; /* 關鍵修正：配合手機瀏覽器動態工具列高度 */
+      height: 100dvh;
       overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
       background-color: var(--bg-color);
@@ -35,11 +35,10 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: env(safe-area-inset-top) 16px calc(12px + env(safe-area-inset-bottom)) 16px;
+      padding: env(safe-area-inset-top) 14px calc(10px + env(safe-area-inset-bottom)) 14px;
       transition: background-color 0.3s ease;
     }
 
-    /* 遊戲進行中：隱藏多餘介面 */
     body.playing .hide-on-play {
       opacity: 0;
       pointer-events: none;
@@ -55,13 +54,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-top: 8px;
+      padding-top: 6px;
       z-index: 20;
       transition: all 0.3s ease;
     }
 
     .title-group h1 {
-      font-size: clamp(1.35rem, 5vw, 1.8rem);
+      font-size: clamp(1.3rem, 5vw, 1.75rem);
       color: #D84315;
       font-weight: 900;
       letter-spacing: 1px;
@@ -69,7 +68,7 @@
     }
 
     .title-group p {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
       color: #795548;
     }
@@ -80,13 +79,13 @@
     }
 
     .circle-btn {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: none;
       background: #FFF;
       box-shadow: 0 4px 10px rgba(0,0,0,0.12);
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -97,9 +96,9 @@
     #quitBtn {
       position: fixed;
       top: calc(12px + env(safe-area-inset-top));
-      left: 16px;
+      left: 14px;
       z-index: 50;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       border: 2px solid #E0E0E0;
       border-radius: 999px;
       padding: 8px 14px;
@@ -117,10 +116,10 @@
       display: flex;
     }
 
-    /* 中央炸彈舞台（自動彈性分配剩餘高度） */
+    /* 中央炸彈舞台 */
     .stage {
       flex: 1;
-      min-height: 0; /* 允許在細螢幕中壓縮 */
+      min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -140,16 +139,14 @@
 
     .bomb-wrapper {
       position: relative;
-      /* 使用 clamp 確保在手機直屏唔會太大撐爆畫面 */
-      width: clamp(145px, 36vw, 210px);
-      height: clamp(145px, 36vw, 210px);
+      width: clamp(130px, 32vw, 195px);
+      height: clamp(130px, 32vw, 195px);
       display: flex;
       align-items: center;
       justify-content: center;
       transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    /* 炸彈本體 */
     .bomb-body {
       width: 100%;
       height: 100%;
@@ -168,7 +165,6 @@
       box-shadow: 0 0 35px rgba(255, 61, 0, 0.85), inset -8px -10px 18px rgba(180, 0, 0, 0.6);
     }
 
-    /* 炸彈頂部引信座與引信 */
     .bomb-cap {
       position: absolute;
       top: -12%;
@@ -194,8 +190,8 @@
       position: absolute;
       top: -31%;
       right: 31%;
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       background: #FFEA00;
       box-shadow: 0 0 12px #FF9100, 0 0 24px #FF3D00;
@@ -218,7 +214,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       margin-top: 8%;
     }
 
@@ -230,7 +226,7 @@
     }
 
     .brow {
-      width: 24px;
+      width: 22px;
       height: 5px;
       background: #90A4AE;
       border-radius: 4px;
@@ -245,8 +241,8 @@
     }
 
     .eye {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       background: #FFF;
       border-radius: 50%;
       position: relative;
@@ -257,8 +253,8 @@
     }
 
     .pupil {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       background: #1A1C26;
       border-radius: 50%;
     }
@@ -271,27 +267,26 @@
     }
 
     .cheek {
-      width: 16px;
-      height: 8px;
+      width: 15px;
+      height: 7px;
       background: #FF80AB;
       border-radius: 50%;
       opacity: 0.75;
     }
 
     .mouth {
-      width: 26px;
-      height: 12px;
+      width: 24px;
+      height: 11px;
       border-bottom: 4px solid #FFF;
       border-radius: 0 0 16px 16px;
-      margin-top: -6px;
+      margin-top: -5px;
       transition: all 0.25s ease;
     }
 
-    /* 汗滴 */
     .sweat {
       position: absolute;
-      width: 10px;
-      height: 15px;
+      width: 9px;
+      height: 14px;
       background: #40C4FF;
       border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
       opacity: 0;
@@ -300,26 +295,24 @@
     .sweat.left { left: 12%; top: 32%; }
     .sweat.right { right: 12%; top: 28%; }
 
-    /* 表情階段 2：緊張 */
     .face.tense .brow.left { transform: rotate(22deg) translateY(3px); background: #FFAB40; }
     .face.tense .brow.right { transform: rotate(-22deg) translateY(3px); background: #FFAB40; }
     .face.tense .mouth {
-      width: 32px;
-      height: 14px;
+      width: 30px;
+      height: 13px;
       border: 3px solid #FFF;
       border-radius: 8px;
       background: #D32F2F;
     }
     .face.tense .sweat.left { opacity: 1; animation: drip 0.8s infinite; }
 
-    /* 表情階段 3：極度肉緊 */
     .face.panic .brow.left { transform: rotate(32deg) translateY(5px); background: #FF5252; }
     .face.panic .brow.right { transform: rotate(-32deg) translateY(5px); background: #FF5252; }
     .face.panic .eye { transform: scale(1.15); }
     .face.panic .pupil { width: 6px; height: 6px; }
     .face.panic .mouth {
-      width: 42px;
-      height: 18px;
+      width: 40px;
+      height: 16px;
       border: 3px solid #FFF;
       border-radius: 10px;
       background: repeating-linear-gradient(90deg, #FFF 0 8px, #CFD8DC 8px 10px);
@@ -342,52 +335,51 @@
       animation: shakeBomb 0.12s infinite;
     }
 
-    /* 提示橫幅 */
     .hint-area {
       text-align: center;
-      margin-top: 10px;
+      margin-top: 8px;
       transition: all 0.3s ease;
     }
 
     .hint-pill {
       display: inline-block;
       background: #FFF;
-      padding: 6px 16px;
+      padding: 5px 14px;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       box-shadow: 0 4px 10px rgba(0,0,0,0.08);
-      margin-bottom: 4px;
     }
 
-    .sub-hint {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: #6D4C41;
-    }
-
-    /* 底部面板與開始按鈕（緊湊化設計確保手機完全顯示） */
+    /* 底部設定面板（緊湊雙欄設定 + 開始按鈕） */
     .bottom-panel {
       background: var(--card-bg);
       border-radius: 20px;
-      padding: 12px;
+      padding: 10px 12px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.1);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       z-index: 20;
       transition: all 0.3s ease;
     }
 
-    .mode-header {
+    .setting-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .setting-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 800;
+      color: #5D4037;
     }
 
-    .mode-header span:last-child {
+    .setting-header span:last-child {
       color: var(--primary);
     }
 
@@ -397,49 +389,67 @@
       gap: 6px;
     }
 
-    .mode-btn {
-      padding: 8px 4px;
-      border-radius: 12px;
+    .music-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .chip-btn {
+      padding: 6px 4px;
+      border-radius: 10px;
       border: 2px solid #FFE0B2;
       background: #FFF8E1;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 800;
       color: #5D4037;
       cursor: pointer;
       text-align: center;
-      line-height: 1.25;
+      line-height: 1.2;
       transition: all 0.15s ease;
     }
 
-    .mode-btn.active {
+    .chip-btn.active {
       background: #FF9800;
       border-color: #E65100;
       color: #FFF;
-      box-shadow: 0 3px 8px rgba(255, 152, 0, 0.35);
+      box-shadow: 0 2px 6px rgba(255, 152, 0, 0.35);
     }
 
-    /* 最底開始遊戲大按鈕 */
+    .music-btn {
+      border-color: #B2EBF2;
+      background: #E0F7FA;
+      color: #006064;
+    }
+
+    .music-btn.active {
+      background: #00ACC1;
+      border-color: #006064;
+      color: #FFF;
+      box-shadow: 0 2px 6px rgba(0, 172, 193, 0.35);
+    }
+
     .start-btn {
       width: 100%;
-      padding: 14px;
+      padding: 13px;
       border: none;
-      border-radius: 16px;
+      border-radius: 15px;
       background: linear-gradient(180deg, #FF7043, #F4511E);
       color: #FFF;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 900;
       letter-spacing: 1px;
-      box-shadow: 0 5px 0 #BF360C, 0 8px 16px rgba(244, 81, 30, 0.35);
+      box-shadow: 0 4px 0 #BF360C, 0 6px 14px rgba(244, 81, 30, 0.35);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       transition: transform 0.1s ease;
     }
 
     .start-btn:active {
-      transform: translateY(4px);
+      transform: translateY(3px);
       box-shadow: 0 1px 0 #BF360C;
     }
 
@@ -499,7 +509,7 @@
       width: 100%;
       max-width: 360px;
       border-radius: 26px;
-      padding: 24px 20px;
+      padding: 22px 18px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0,0,0,0.4);
       animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -515,19 +525,19 @@
       background: #FFEBEE;
       color: #D32F2F;
       font-weight: 900;
-      padding: 6px 14px;
+      padding: 5px 14px;
       border-radius: 999px;
-      font-size: 0.95rem;
-      margin-bottom: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
     }
 
     .punish-box {
       background: #FFF8E1;
       border: 2px dashed #FFB300;
       border-radius: 18px;
-      padding: 18px 14px;
-      margin: 14px 0 18px 0;
-      font-size: 1.25rem;
+      padding: 16px 12px;
+      margin: 12px 0 16px 0;
+      font-size: 1.2rem;
       font-weight: 900;
       color: #E65100;
       line-height: 1.4;
@@ -536,7 +546,7 @@
     .modal-actions {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
     .btn-secondary {
@@ -550,7 +560,17 @@
       cursor: pointer;
     }
 
-    /* 規則彈窗 */
+    .btn-home {
+      padding: 11px;
+      border-radius: 14px;
+      border: 2px solid #FFE0B2;
+      background: #FFF8E1;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #E65100;
+      cursor: pointer;
+    }
+
     #helpModal {
       position: fixed;
       inset: 0;
@@ -612,28 +632,51 @@
     </div>
 
     <div class="hint-area hide-on-play">
-      <div class="hint-pill">準備好未？點擊開始傳波！</div>
-      <div class="sub-hint">⏰ 倒數時間隨機保密！音樂一停，炸彈就爆！</div>
+      <div class="hint-pill">⏰ 音樂一停，炸彈就爆！</div>
     </div>
   </main>
 
   <!-- 底部設定與開始掣 -->
   <section class="bottom-panel hide-on-play">
-    <div class="mode-header">
-      <span>⏱️ 隨機時間模式：</span>
-      <span id="modeLabel">一般 (15 - 35秒)</span>
+    <!-- 1. 時間模式 -->
+    <div class="setting-row">
+      <div class="setting-header">
+        <span>⏱️ 隨機時間模式：</span>
+        <span id="modeLabel">一般 (15 - 35秒)</span>
+      </div>
+      <div class="mode-grid">
+        <button class="chip-btn" data-min="8" data-max="18" data-label="刺激快 (8 - 18秒)" onclick="selectMode(this)">
+          ⚡ 刺激快<br>(8-18秒)
+        </button>
+        <button class="chip-btn active" data-min="15" data-max="35" data-label="一般 (15 - 35秒)" onclick="selectMode(this)">
+          🎯 一般<br>(15-35秒)
+        </button>
+        <button class="chip-btn" data-min="30" data-max="55" data-label="悠閒長 (30 - 55秒)" onclick="selectMode(this)">
+          🐢 悠閒長<br>(30-55秒)
+        </button>
+      </div>
     </div>
 
-    <div class="mode-grid">
-      <button class="mode-btn" data-min="8" data-max="18" data-label="刺激快 (8 - 18秒)" onclick="selectMode(this)">
-        ⚡ 刺激快<br>(8-18秒)
-      </button>
-      <button class="mode-btn active" data-min="15" data-max="35" data-label="一般 (15 - 35秒)" onclick="selectMode(this)">
-        🎯 一般<br>(15-35秒)
-      </button>
-      <button class="mode-btn" data-min="30" data-max="55" data-label="悠閒長 (30 - 55秒)" onclick="selectMode(this)">
-        🐢 悠閒長<br>(30-55秒)
-      </button>
+    <!-- 2. 背景音樂風格 -->
+    <div class="setting-row">
+      <div class="setting-header">
+        <span>🎵 背景音樂風格：</span>
+        <span id="musicLabel" style="color:#00838F;">🎪 馬戲團歡樂</span>
+      </div>
+      <div class="music-grid">
+        <button class="chip-btn music-btn active" data-music="circus" data-label="🎪 馬戲團歡樂" onclick="selectMusic(this)">
+          🎪 歡樂
+        </button>
+        <button class="chip-btn music-btn" data-music="heartbeat" data-label="💓 緊張心跳" onclick="selectMusic(this)">
+          💓 心跳
+        </button>
+        <button class="chip-btn music-btn" data-music="arcade" data-label="👾 8-Bit 冒險" onclick="selectMusic(this)">
+          👾 遊戲機
+        </button>
+        <button class="chip-btn music-btn" data-music="random" data-label="🎲 每局隨機" onclick="selectMusic(this)">
+          🎲 隨機
+        </button>
+      </div>
     </div>
 
     <button class="start-btn" onclick="startCountdown()">
@@ -654,11 +697,12 @@
   <div id="resultModal">
     <div class="modal-card">
       <div class="boom-badge">💥 BOOM！炸彈爆炸啦！</div>
-      <h2 style="font-size:1.3rem; font-weight:900;">攞住波嘅小朋友要接受挑戰：</h2>
+      <h2 style="font-size:1.25rem; font-weight:900;">攞住波嘅小朋友要接受挑戰：</h2>
       <div class="punish-box" id="punishText">學小狗叫三聲「汪汪汪」！</div>
       <div class="modal-actions">
         <button class="btn-secondary" onclick="rerollPunishment()">🎲 換另一個小懲罰</button>
-        <button class="start-btn" onclick="closeModalAndRestart()">🔄 再玩一鋪！</button>
+        <button class="start-btn" onclick="closeModalAndRestart()">🔄 再玩一鋪（同設定）</button>
+        <button class="btn-home" onclick="returnToHome()">🏠 返回主頁（重選時間 / 音樂）</button>
       </div>
     </div>
   </div>
@@ -669,7 +713,7 @@
       <h2 style="margin-bottom:12px; color:#D84315;">🎮 遊戲玩法</h2>
       <p style="text-align:left; font-size:0.95rem; line-height:1.6; color:#424242; margin-bottom:18px;">
         1. 小朋友圍圈坐好，準備一個軟波或公仔。<br>
-        2. 按「開始傳炸彈」，倒數 3 秒後音樂響起即開始傳波。<br>
+        2. 揀好時間同音樂，按「開始傳炸彈」，倒數 3 秒後即開始傳波。<br>
         3. 炸彈會越變越大、越來越緊張，但<strong>隨時都會突然爆炸</strong>！<br>
         4. 音樂一停炸彈爆炸，手上攞住波嘅小朋友就要抽大懲罰！
       </p>
@@ -678,7 +722,6 @@
   </div>
 
   <script>
-    // 懲罰題庫
     const PUNISHMENTS = [
       "🐶 學小狗叫三聲「汪汪汪」並搖尾巴！",
       "🐸 雙手舉高，做 3 下青蛙跳！",
@@ -692,7 +735,30 @@
       "🐰 雙手放頭頂扮兔仔跳 5 下！"
     ];
 
+    // 4 種預設音樂旋律庫
+    const MUSIC_TRACKS = {
+      circus: {
+        notes: [261.6, 329.6, 392.0, 329.6, 293.7, 349.2, 440.0, 349.2, 329.6, 392.0, 523.3, 392.0],
+        type: 'triangle',
+        baseDelay: 320,
+        minDelay: 120
+      },
+      heartbeat: {
+        notes: [130.8, 98.0, 0, 0, 130.8, 98.0, 0, 0],
+        type: 'sine',
+        baseDelay: 260,
+        minDelay: 95
+      },
+      arcade: {
+        notes: [330, 330, 0, 330, 0, 262, 330, 0, 392, 0, 0, 0, 196, 0, 0, 0],
+        type: 'square',
+        baseDelay: 220,
+        minDelay: 95
+      }
+    };
+
     let minSec = 15, maxSec = 35;
+    let selectedMusicKey = 'circus';
     let isMuted = false;
     let isPlaying = false;
     let gameTimer = null;
@@ -702,18 +768,28 @@
 
     let startTime = 0;
     let totalDuration = 0;
-    let visualTension = 0; // 0 to 1
+    let visualTension = 0;
 
-    // 選擇時間模式
     function selectMode(btn) {
-      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.mode-grid .chip-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       minSec = parseInt(btn.dataset.min);
       maxSec = parseInt(btn.dataset.max);
       document.getElementById('modeLabel').textContent = btn.dataset.label;
     }
 
-    // 音效引擎 (Web Audio API)
+    function selectMusic(btn) {
+      document.querySelectorAll('.music-grid .chip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedMusicKey = btn.dataset.music;
+      document.getElementById('musicLabel').textContent = btn.dataset.label;
+      // 點擊時試聽一個短音回饋
+      initAudio();
+      if (selectedMusicKey === 'heartbeat') playTone(130.8, 'sine', 0.18, 0.25);
+      else if (selectedMusicKey === 'arcade') playTone(523.25, 'square', 0.12, 0.12);
+      else playTone(392.0, 'triangle', 0.15, 0.2);
+    }
+
     function initAudio() {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -729,7 +805,7 @@
     }
 
     function playTone(freq, type, duration, vol = 0.2) {
-      if (isMuted) return;
+      if (isMuted || freq === 0) return;
       initAudio();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -770,7 +846,6 @@
       noise.start();
     }
 
-    // 3秒倒數開局
     function startCountdown() {
       initAudio();
       const overlay = document.getElementById('countdownOverlay');
@@ -803,44 +878,46 @@
       }, 850);
     }
 
-    // 正式開始遊戲
     function beginGame() {
       isPlaying = true;
       document.body.classList.add('playing');
 
-      // 隨機實際爆炸時間（保密）
       const actualDuration = (Math.random() * (maxSec - minSec) + minSec) * 1000;
-      // 視覺膨脹假天花板時間（刻意唔等於爆炸時間，製造突襲感）
       totalDuration = (maxSec * 0.9) * 1000;
       startTime = performance.now();
 
-      // 輕快背景節奏循環
-      const melody = [261.6, 329.6, 392.0, 329.6, 293.7, 349.2, 440.0, 349.2];
+      // 決定本局音樂軌道
+      let activeKey = selectedMusicKey;
+      if (activeKey === 'random') {
+        const keys = Object.keys(MUSIC_TRACKS);
+        activeKey = keys[Math.floor(Math.random() * keys.length)];
+      }
+      const track = MUSIC_TRACKS[activeKey];
+      const vol = track.type === 'square' ? 0.11 : 0.22;
       let noteIdx = 0;
 
       function scheduleBeat() {
         if (!isPlaying) return;
-        playTone(melody[noteIdx % melody.length], 'triangle', 0.16, 0.18);
-        if (noteIdx % 2 === 0) {
-          playTone(110, 'sine', 0.1, 0.22); // 心跳低音
+        const note = track.notes[noteIdx % track.notes.length];
+        if (note > 0) {
+          playTone(note, track.type, 0.15, vol);
+        }
+        if (activeKey === 'circus' && noteIdx % 2 === 0) {
+          playTone(110, 'sine', 0.1, 0.2);
         }
         noteIdx++;
-        // 隨緊張度加快音樂節奏
-        const nextDelay = Math.max(130, 340 - visualTension * 190);
+        const nextDelay = Math.max(track.minDelay, track.baseDelay - visualTension * (track.baseDelay - track.minDelay));
         musicInterval = setTimeout(scheduleBeat, nextDelay);
       }
       scheduleBeat();
 
-      // 觸發爆炸定時器
       gameTimer = setTimeout(() => {
         triggerExplosion();
       }, actualDuration);
 
-      // 啟動視覺動畫
       updateVisuals();
     }
 
-    // Canvas 電流與氣流粒子特效
     const canvas = document.getElementById('fxCanvas');
     const ctx = canvas.getContext('2d');
 
@@ -859,7 +936,6 @@
       const cy = canvas.height / 2;
       const baseRadius = document.getElementById('bombWrapper').offsetWidth * 0.55 * (1 + tension * 0.65);
 
-      // 1. 氣流線條
       const windCount = Math.floor(tension * 14);
       ctx.strokeStyle = `rgba(255, 255, 255, ${0.25 + tension * 0.45})`;
       ctx.lineWidth = 2 + tension * 2;
@@ -873,7 +949,6 @@
         ctx.stroke();
       }
 
-      // 2. 電流閃電
       const boltCount = Math.floor(tension * 8);
       for (let b = 0; b < boltCount; b++) {
         let angle = Math.random() * Math.PI * 2;
@@ -911,11 +986,9 @@
       const body = document.getElementById('bombBody');
       const face = document.getElementById('bombFace');
 
-      // 隨時間膨脹 (1.0x -> 1.65x)
       const scale = 1 + visualTension * 0.65;
       wrapper.style.transform = `scale(${scale})`;
 
-      // 表情與震動演變
       if (visualTension > 0.25) {
         body.classList.add('shaking');
       }
@@ -930,17 +1003,14 @@
       animFrame = requestAnimationFrame(updateVisuals);
     }
 
-    // 觸發爆炸
     function triggerExplosion() {
       stopGame(false);
       playExplosionSound();
 
-      // 白光閃爍
       const flash = document.getElementById('flashOverlay');
       flash.style.opacity = '1';
       setTimeout(() => { flash.style.opacity = '0'; }, 350);
 
-      // 抽出大懲罰並顯示彈窗
       rerollPunishment();
       setTimeout(() => {
         document.getElementById('resultModal').style.display = 'flex';
@@ -952,12 +1022,18 @@
       document.getElementById('punishText').textContent = PUNISHMENTS[idx];
     }
 
+    // 直接沿用當前設定再玩一鋪
     function closeModalAndRestart() {
       document.getElementById('resultModal').style.display = 'none';
       startCountdown();
     }
 
-    // 停止並重置狀態
+    // 新增：關閉結算彈窗並返回主頁重設時間/音樂
+    function returnToHome() {
+      document.getElementById('resultModal').style.display = 'none';
+      stopGame(true);
+    }
+
     function stopGame(resetUI) {
       isPlaying = false;
       clearTimeout(gameTimer);
